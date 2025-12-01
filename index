@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ru">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Present Simple Quiz</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Poppins', 'Segoe UI', Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .quiz-container {
+      max-width: 800px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .quiz-header {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      padding: 40px 30px;
+      text-align: center;
+      color: white;
+    }
+
+    .quiz-header h1 {
+      margin: 0 0 10px 0;
+      font-size: 38px;
+      font-weight: 700;
+    }
+
+    .quiz-header p {
+      margin: 0;
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    .quiz-body {
+      padding: 40px 30px;
+    }
+
+    .start-view {
+      text-align: center;
+    }
+
+    .intro-text {
+      font-size: 18px;
+      color: #2c3e50;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .infographic {
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      border-radius: 16px;
+      padding: 30px;
+      margin: 30px 0;
+    }
+
+    .infographic h3 {
+      margin: 0 0 20px 0;
+      font-size: 24px;
+      color: #4a148c;
+      text-align: center;
+    }
+
+    .frequency-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin: 20px 0;
+      padding: 0 10px;
+    }
+
+    .frequency-item {
+      flex: 1;
+      text-align: center;
+      margin: 0 5px;
+    }
+
+    .frequency-bar {
+      background: linear-gradient(to top, #667eea, #764ba2);
+      border-radius: 8px 8px 0 0;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .frequency-item:hover .frequency-bar {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .frequency-label {
+      font-weight: 600;
+      font-size: 13px;
+      color: #4a148c;
+      margin-top: 5px;
+    }
+
+    .frequency-percent {
+      font-size: 11px;
+      color: #6a1b9a;
+      font-weight: 500;
+    }
+
+    .main-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 45px;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+      margin-top: 20px;
+    }
+
+    .main-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.6);
+    }
+
+    .quiz-view {
+      display: none;
+    }
+
+    .quiz-view.active {
+      display: block;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    .question-info {
+      font-size: 15px;
+      color: #9e9e9e;
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+
+    .question-title {
+      font-size: 24px;
+      color: #2c3e50;
+      margin-bottom: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .hint-toggle {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      color: #856404;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-toggle:hover {
+      background: #ffc107;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .hint-content {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      border-left: 4px solid #ff6b6b;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .hint-content.visible {
+      display: flex;
+      align-items: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .hint-icon {
+      font-size: 24px;
+      margin-right: 12px;
+    }
+
+    .hint-text {
+      font-size: 15px;
+      color: #c23616;
+      font-weight: 500;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .option-btn {
+      background: white;
+      border: 3px solid #e0e0e0;
+      padding: 18px 22px;
+      border-radius: 12px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      font-weight: 500;
+      color: #2c3e50;
+    }
+
+    .option-btn:hover {
+      border-color: #667eea;
+      background: #f5f7ff;
+      transform: translateX(5px);
+    }
+
+    .option-btn.selected {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: #667eea;
+      color: white;
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      border-color: #56ab2f;
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      border-color: #eb3349;
+      color: white;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .next-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 14px 38px;
+      font-size: 17px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      display: none;
+    }
+
+    .next-btn.show {
+      display: inline-block;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .results-view {
+      display: none;
+      text-align: center;
+    }
+
+    .results-view.active {
+      display: block;
+      animation: slideIn 0.4s ease;
+    }
+
+    .score-display {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      margin: 30px auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4);
+    }
+
+    .score-value {
+      font-size: 56px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .score-total {
+      font-size: 18px;
+      color: white;
+      opacity: 0.9;
+    }
+
+    .result-msg {
+      font-size: 24px;
+      color: #2c3e50;
+      margin: 20px 0;
+      font-weight: 600;
+    }
+
+    .result-stats {
+      background: #f5f7ff;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .quiz-header h1 {
+        font-size: 28px;
+      }
+
+      .quiz-header p {
+        font-size: 15px;
+      }
+
+      .quiz-body {
+        padding: 25px 20px;
+      }
+
+      .question-title {
+        font-size: 20px;
+      }
+
+      .option-btn {
+        font-size: 15px;
+        padding: 14px 18px;
+      }
+
+      .frequency-label {
+        font-size: 11px;
+      }
+
+      .frequency-percent {
+        font-size: 9px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="app-wrapper">
+   <div class="quiz-container">
+    <header class="quiz-header">
+     <h1 id="quizTitle">Present Simple Quiz 📚</h1>
+     <p id="quizSubtitle">Проверьте свои знания наречий частоты!</p>
+    </header>
+    <div class="quiz-body">
+     <div class="start-view" id="startView">
+      <p class="intro-text">Пройдите 30 вопросов по Present Simple с использованием популярных колокаций и наречий частоты!</p>
+      <div class="infographic">
+       <h3>⏰ Наречия частоты (Adverbs of Frequency)</h3>
+       <div class="frequency-scale">
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 180px;"></div>
+         <div class="frequency-label">
+          Always
+         </div>
+         <div class="frequency-percent">
+          100%
+         </div>
+        </div>
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 160px;"></div>
+         <div class="frequency-label">
+          Usually
+         </div>
+         <div class="frequency-percent">
+          90%
+         </div>
+        </div>
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 130px;"></div>
+         <div class="frequency-label">
+          Often
+         </div>
+         <div class="frequency-percent">
+          70%
+         </div>
+        </div>
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 90px;"></div>
+         <div class="frequency-label">
+          Sometimes
+         </div>
+         <div class="frequency-percent">
+          50%
+         </div>
+        </div>
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 60px;"></div>
+         <div class="frequency-label">
+          Rarely
+         </div>
+         <div class="frequency-percent">
+          20%
+         </div>
+        </div>
+        <div class="frequency-item">
+         <div class="frequency-bar" style="height: 20px;"></div>
+         <div class="frequency-label">
+          Never
+         </div>
+         <div class="frequency-percent">
+          0%
+         </div>
+        </div>
+       </div>
+      </div><button class="main-btn" id="startBtn">Начать квиз! 🚀</button>
+     </div>
+     <div class="quiz-view" id="quizView">
+      <div class="progress-bar">
+       <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="question-info" id="questionInfo">
+       Вопрос 1 из 30
+      </div>
+      <div class="question-title" id="questionTitle"></div><button class="hint-toggle" id="hintToggle"> 💡 Показать подсказку </button>
+      <div class="hint-content" id="hintContent"><span class="hint-icon">💡</span> <span class="hint-text" id="hintText"></span>
+      </div>
+      <div class="options-list" id="optionsList"></div><button class="next-btn" id="nextBtn">Следующий вопрос →</button>
+     </div>
+     <div class="results-view" id="resultsView">
+      <h2 id="resultTitle">Ваши результаты!</h2>
+      <div class="score-display">
+       <div class="score-value" id="scoreValue">
+        0
+       </div>
+       <div class="score-total">
+        из 30
+       </div>
+      </div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-stats">
+       <div class="stat-row"><span>✅ Правильных ответов:</span> <strong id="correctStat">0</strong>
+       </div>
+       <div class="stat-row"><span>❌ Неправильных ответов:</span> <strong id="wrongStat">0</strong>
+       </div>
+       <div class="stat-row"><span>📊 Процент успеха:</span> <strong id="percentStat">0%</strong>
+       </div>
+      </div><button class="main-btn" id="restartBtn">Пройти ещё раз 🔄</button>
+     </div>
+    </div>
+   </div>
+  </main>
+  <script>
+    const defaultConfig = {
+      quiz_title: "Present Simple Quiz 📚",
+      quiz_subtitle: "Проверьте свои знания наречий частоты!",
+      start_button_text: "Начать квиз! 🚀",
+      next_button_text: "Следующий вопрос →",
+      finish_button_text: "Посмотреть результаты 🎯",
+      result_title: "Ваши результаты!",
+      restart_button_text: "Пройти ещё раз 🔄",
+      background_color: "#667eea",
+      secondary_surface_color: "#ffffff",
+      text_color: "#2c3e50",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#f5576c"
+    };
+
+    const questions = [
+      {
+        question: "She ___ coffee every morning.",
+        answers: ["has", "have", "having", "haves"],
+        correct: 0,
+        hint: "☕ have a coffee - для he/she/it добавляем -s"
+      },
+      {
+        question: "I ___ go to the gym on Mondays.",
+        answers: ["never", "doesn't", "don't never", "am not"],
+        correct: 0,
+        hint: "📍 Наречие частоты ставится перед основным глаголом"
+      },
+      {
+        question: "They ___ watch TV in the evening.",
+        answers: ["usually", "usual", "are usually", "usuallies"],
+        correct: 0,
+        hint: "📺 90% = usually"
+      },
+      {
+        question: "He ___ plays football on weekends.",
+        answers: ["sometimes", "sometime", "some time", "some times"],
+        correct: 0,
+        hint: "⚽ 50% = sometimes (одно слово!)"
+      },
+      {
+        question: "We ___ eat junk food.",
+        answers: ["rarely", "rare", "are rarely", "rares"],
+        correct: 0,
+        hint: "🍔 20% = rarely"
+      },
+      {
+        question: "My sister ___ always ___ fun at parties.",
+        answers: ["/ has", "is / has", "does / have", "/ have"],
+        correct: 0,
+        hint: "🎉 have fun - always ставится перед основным глаголом"
+      },
+      {
+        question: "Do you ___ watch films?",
+        answers: ["often", "do often", "are often", "oftenly"],
+        correct: 0,
+        hint: "🎬 В вопросах наречие идёт после подлежащего"
+      },
+      {
+        question: "She ___ late for school.",
+        answers: ["is never", "never is", "doesn't never", "not never"],
+        correct: 0,
+        hint: "🚫 0% = never (идёт после to be)"
+      },
+      {
+        question: "I ___ have a drink with my friends after work.",
+        answers: ["sometimes", "sometime", "am sometimes", "some times"],
+        correct: 0,
+        hint: "🥤 50% = sometimes"
+      },
+      {
+        question: "He ___ watches DVDs at home.",
+        answers: ["often", "oftens", "is often", "does often"],
+        correct: 0,
+        hint: "📀 70% = often"
+      },
+      {
+        question: "My parents ___ have a sandwich for lunch.",
+        answers: ["usually", "usual", "are usually", "usuallies"],
+        correct: 0,
+        hint: "🥪 90% = usually"
+      },
+      {
+        question: "We ___ play tennis in summer.",
+        answers: ["often", "oftens", "are often", "do often"],
+        correct: 0,
+        hint: "🎾 70% = often"
+      },
+      {
+        question: "Tom ___ play computer games.",
+        answers: ["doesn't", "don't", "isn't", "not"],
+        correct: 0,
+        hint: "🎮 Для he/she/it используем doesn't"
+      },
+      {
+        question: "They ___ go to a restaurant on Fridays.",
+        answers: ["always", "alway", "are always", "do always"],
+        correct: 0,
+        hint: "🍽️ 100% = always (перед основным глаголом)"
+      },
+      {
+        question: "I ___ want to improve my English.",
+        answers: ["always", "alway", "am always", "do always"],
+        correct: 0,
+        hint: "📚 100% = always"
+      },
+      {
+        question: "She ___ goes swimming on Saturdays.",
+        answers: ["usually", "usual", "is usually", "does usually"],
+        correct: 0,
+        hint: "🏊 90% = usually"
+      },
+      {
+        question: "My dad ___ reads newspapers in the morning.",
+        answers: ["always", "alway", "is always", "does always"],
+        correct: 0,
+        hint: "📰 100% = always"
+      },
+      {
+        question: "Do they ___ read magazines?",
+        answers: ["often", "oftens", "are often", "do often"],
+        correct: 0,
+        hint: "📖 70% = often"
+      },
+      {
+        question: "I ___ read a book before bed.",
+        answers: ["usually", "usual", "am usually", "do usually"],
+        correct: 0,
+        hint: "📕 90% = usually"
+      },
+      {
+        question: "He ___ listens to music while studying.",
+        answers: ["never", "nevers", "is never", "doesn't never"],
+        correct: 0,
+        hint: "🎵 0% = never"
+      },
+      {
+        question: "My brother ___ listens to an MP3 player.",
+        answers: ["rarely", "rare", "is rarely", "does rarely"],
+        correct: 0,
+        hint: "🎧 20% = rarely"
+      },
+      {
+        question: "___ you always listen to the teacher?",
+        answers: ["Do", "Does", "Are", "Is"],
+        correct: 0,
+        hint: "👂 В вопросах: Do/Does + подлежащее + глагол"
+      },
+      {
+        question: "She ___ does exercise in the gym.",
+        answers: ["sometimes", "sometime", "is sometimes", "does sometimes"],
+        correct: 0,
+        hint: "💪 50% = sometimes"
+      },
+      {
+        question: "We ___ do sport on weekends.",
+        answers: ["often", "oftens", "are often", "do often"],
+        correct: 0,
+        hint: "🏃 70% = often"
+      },
+      {
+        question: "My cat ___ does nothing all day!",
+        answers: ["usually", "usual", "is usually", "does usually"],
+        correct: 0,
+        hint: "😴 90% = usually"
+      },
+      {
+        question: "I ___ eat pasta for dinner.",
+        answers: ["sometimes", "sometime", "am sometimes", "do sometimes"],
+        correct: 0,
+        hint: "🍝 50% = sometimes"
+      },
+      {
+        question: "He ___ goes running in the morning.",
+        answers: ["always", "alway", "is always", "does always"],
+        correct: 0,
+        hint: "🏃‍♂️ 100% = always"
+      },
+      {
+        question: "They ___ go jogging in the park.",
+        answers: ["often", "oftens", "are often", "do often"],
+        correct: 0,
+        hint: "🏃‍♀️ 70% = often"
+      },
+      {
+        question: "I ___ like being outside.",
+        answers: ["always", "alway", "am always", "do always"],
+        correct: 0,
+        hint: "🌳 100% = always (перед основным глаголом)"
+      },
+      {
+        question: "She ___ likes being inside.",
+        answers: ["rarely", "rare", "is rarely", "does rarely"],
+        correct: 0,
+        hint: "🏠 20% = rarely"
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    const startView = document.getElementById('startView');
+    const quizView = document.getElementById('quizView');
+    const resultsView = document.getElementById('resultsView');
+    const startBtn = document.getElementById('startBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const hintToggle = document.getElementById('hintToggle');
+    const hintContent = document.getElementById('hintContent');
+
+    async function onConfigChange(config) {
+      document.getElementById('quizTitle').textContent = config.quiz_title || defaultConfig.quiz_title;
+      document.getElementById('quizSubtitle').textContent = config.quiz_subtitle || defaultConfig.quiz_subtitle;
+      document.getElementById('startBtn').textContent = config.start_button_text || defaultConfig.start_button_text;
+      document.getElementById('resultTitle').textContent = config.result_title || defaultConfig.result_title;
+      document.getElementById('restartBtn').textContent = config.restart_button_text || defaultConfig.restart_button_text;
+
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.secondary_surface_color || defaultConfig.secondary_surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      const appWrapper = document.querySelector('.app-wrapper');
+      appWrapper.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${secondaryColor} 100%)`;
+
+      const quizContainer = document.querySelector('.quiz-container');
+      quizContainer.style.background = surfaceColor;
+
+      const textElements = document.querySelectorAll('.question-title, .result-msg, .stat-row, .intro-text');
+      textElements.forEach(el => el.style.color = textColor);
+
+      const buttons = document.querySelectorAll('.main-btn, .next-btn');
+      buttons.forEach(btn => {
+        btn.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+      });
+
+      const progressFill = document.querySelector('.progress-fill');
+      progressFill.style.background = `linear-gradient(90deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+
+      const bars = document.querySelectorAll('.frequency-bar');
+      bars.forEach(bar => {
+        bar.style.background = `linear-gradient(to top, ${primaryColor}, ${secondaryColor})`;
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.secondary_surface_color || defaultConfig.secondary_surface_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.config.secondary_surface_color = value;
+                window.elementSdk.setConfig({ secondary_surface_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              if (window.elementSdk) {
+                window.elementSdk.config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+        ["quiz_subtitle", config.quiz_subtitle || defaultConfig.quiz_subtitle],
+        ["start_button_text", config.start_button_text || defaultConfig.start_button_text],
+        ["next_button_text", config.next_button_text || defaultConfig.next_button_text],
+        ["finish_button_text", config.finish_button_text || defaultConfig.finish_button_text],
+        ["result_title", config.result_title || defaultConfig.result_title],
+        ["restart_button_text", config.restart_button_text || defaultConfig.restart_button_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    function showQuestion() {
+      const q = questions[currentQ];
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+
+      document.getElementById('questionInfo').textContent = `Вопрос ${currentQ + 1} из ${questions.length}`;
+      document.getElementById('questionTitle').textContent = q.question;
+      document.getElementById('hintText').textContent = q.hint;
+
+      hintContent.classList.remove('visible');
+      hintToggle.textContent = '💡 Показать подсказку';
+
+      const progress = ((currentQ + 1) / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = '';
+
+      q.answers.forEach((answer, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = answer;
+        btn.onclick = () => selectOption(idx);
+        optionsList.appendChild(btn);
+      });
+
+      nextBtn.classList.remove('show');
+      answered = false;
+
+      if (currentQ === questions.length - 1) {
+        nextBtn.textContent = config.finish_button_text || defaultConfig.finish_button_text;
+      } else {
+        nextBtn.textContent = config.next_button_text || defaultConfig.next_button_text;
+      }
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+
+      answered = true;
+      const q = questions[currentQ];
+      const buttons = document.querySelectorAll('.option-btn');
+
+      buttons.forEach(btn => btn.disabled = true);
+      buttons[idx].classList.add('selected');
+
+      setTimeout(() => {
+        if (idx === q.correct) {
+          buttons[idx].classList.remove('selected');
+          buttons[idx].classList.add('correct');
+          score++;
+        } else {
+          buttons[idx].classList.remove('selected');
+          buttons[idx].classList.add('wrong');
+          buttons[q.correct].classList.add('correct');
+        }
+
+        nextBtn.classList.add('show');
+      }, 300);
+    }
+
+    function showResults() {
+      quizView.classList.remove('active');
+      resultsView.classList.add('active');
+
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('correctStat').textContent = score;
+      document.getElementById('wrongStat').textContent = questions.length - score;
+
+      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById('percentStat').textContent = percent + '%';
+
+      let msg = '';
+      if (percent === 100) {
+        msg = '🎉 Превосходно! Вы мастер Present Simple!';
+      } else if (percent >= 75) {
+        msg = '👏 Отлично! Вы хорошо знаете грамматику!';
+      } else if (percent >= 50) {
+        msg = '👍 Неплохо! Продолжайте практиковаться!';
+      } else {
+        msg = '💪 Не сдавайтесь! Попробуйте ещё раз!';
+      }
+
+      document.getElementById('resultMsg').textContent = msg;
+    }
+
+    function resetQuiz() {
+      currentQ = 0;
+      score = 0;
+      answered = false;
+
+      resultsView.classList.remove('active');
+      startView.style.display = 'block';
+    }
+
+    startBtn.onclick = () => {
+      startView.style.display = 'none';
+      quizView.classList.add('active');
+      showQuestion();
+    };
+
+    nextBtn.onclick = () => {
+      currentQ++;
+      if (currentQ < questions.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    };
+
+    restartBtn.onclick = () => {
+      resetQuiz();
+    };
+
+    hintToggle.onclick = () => {
+      const isVisible = hintContent.classList.contains('visible');
+      if (isVisible) {
+        hintContent.classList.remove('visible');
+        hintToggle.textContent = '💡 Показать подсказку';
+      } else {
+        hintContent.classList.add('visible');
+        hintToggle.textContent = '💡 Скрыть подсказку';
+      }
+    };
+
+    onConfigChange(defaultConfig);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a76548f5778c7c8',t:'MTc2NDYzMTM4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
